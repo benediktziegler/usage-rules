@@ -2,7 +2,7 @@
 
 Copy the agent instructions that your installed Python dependencies ship into `AGENTS.md`, agent skills, Cursor rules, or any other file you choose. A Python take on Elixir's [usage_rules](https://usage-rules.hexdocs.pm/readme.html).
 
-> Scratch / prototype. Behaviour and configuration keys may change.
+> **Beta.** Behaviour and configuration keys may still change between `0.x` releases.
 
 **Documentation: <https://benediktziegler.github.io/usage-rules/>**
 
