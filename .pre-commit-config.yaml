@@ -2,6 +2,7 @@
 # Every hook is filtered to the files it can act on, so unrelated commits stay fast.
 default_install_hook_types:
   - pre-commit
+  - commit-msg
   - pre-push
 
 default_stages:
@@ -74,6 +75,18 @@ repos:
         # Generated from the parser, so it only needs checking when those change.
         files: ^(src/usage_rules/cli\.py|scripts/generate_docs\.py|docs/reference/cli\.md)$
         pass_filenames: false
+
+  # Conventional Commits: validates the message at commit time, and every message of the branch
+  # before pushing (catches commits made with --no-verify or in another clone).
+  # The first push to an empty remote has no base ref to compare against, so commitizen-branch
+  # fails there. Skip it once: SKIP=commitizen-branch git push -u origin main
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: v4.20.1
+    hooks:
+      - id: commitizen
+        stages: [commit-msg]
+      - id: commitizen-branch
+        stages: [pre-push]
 
   - repo: meta
     hooks:

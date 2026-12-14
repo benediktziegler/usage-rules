@@ -83,6 +83,12 @@ python-version = "3.12"
 testpaths = [ "tests" ]
 addopts = [ "-ra", "--strict-markers", "--strict-config" ]
 
+[tool.commitizen]
+name = "cz_conventional_commits"
+version_scheme = "semver"
+version_provider = "pep621"
+tag_format = "v$version"
+
 [tool.usage-rules]
 targets = [
   { id = "agents", format = "markdown-region", file = "AGENTS.md", rules = [ "usage-rules" ] },

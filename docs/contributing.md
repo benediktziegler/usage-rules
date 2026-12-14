@@ -24,6 +24,35 @@ Ruff runs with all rules enabled, konform enforces import style and requires a r
 
 Tests build fake installed distributions (a `.dist-info` with an entry point on an isolated `sys.path`) so discovery is exercised against the real `importlib.metadata`, and the real environment never leaks into a test.
 
+## Commit messages
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org), enforced by
+[commitizen](https://commitizen-tools.github.io/commitizen/) through the hooks that `prek install` sets up:
+
+```text
+feat: add reference format
+fix(validate): skip hidden directories
+docs: explain the upgrade workflow
+```
+
+The allowed types are `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci` and `chore`.
+Use the imperative mood and a lowercase subject without a trailing period. Commitizen checks the structure
+(`type(scope): description`), not the casing or punctuation, so that part is up to you.
+
+Two hooks run:
+
+- `commitizen` checks each message when you commit.
+- `commitizen-branch` checks every message of the branch before you push, so a commit made with
+  `--no-verify` is still caught and reported with its hash and message.
+
+!!! note "First push to an empty remote"
+    With no commits on the remote there is nothing to compare against, and `commitizen-branch` fails.
+    Skip it once for the initial push:
+
+    ```console
+    $ SKIP=commitizen-branch git push -u origin main
+    ```
+
 ## Documentation
 
 The site is built with [Zensical](https://zensical.org) from `docs/` and `mkdocs.yml`:
