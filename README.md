@@ -4,6 +4,8 @@ Copy the agent instructions that your installed Python dependencies ship into `A
 
 > Scratch / prototype. Behaviour and configuration keys may change.
 
+**Documentation: <https://benediktziegler.github.io/usage-rules/>**
+
 ## Use rules from your dependencies
 
 ```toml
@@ -68,3 +70,5 @@ $ uv run pytest
 ```
 
 Tooling: ruff (lint + format), ty (types), konform (structure and import style), pytest, pyproject-fmt, prek.
+
+Docs are built with Zensical: `uv run --only-group docs zensical serve`. See the [contributing guide](docs/contributing.md).

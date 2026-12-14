@@ -67,6 +67,13 @@ repos:
         # Only when the config, the generated target or the shipped rules change.
         files: ^(pyproject\.toml|AGENTS\.md|src/usage_rules/usage-rules\.md)$
         pass_filenames: false
+      - id: docs-cli-reference
+        name: docs CLI reference is up to date
+        language: system
+        entry: uv run --frozen python scripts/generate_docs.py --check
+        # Generated from the parser, so it only needs checking when those change.
+        files: ^(src/usage_rules/cli\.py|scripts/generate_docs\.py|docs/reference/cli\.md)$
+        pass_filenames: false
 
   - repo: meta
     hooks:

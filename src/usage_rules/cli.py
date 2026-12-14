@@ -13,7 +13,8 @@ EXIT_PROBLEMS = 1
 EXIT_ERROR = 2
 
 
-def _parser() -> argparse.ArgumentParser:
+def build_parser() -> argparse.ArgumentParser:
+    """Build the argument parser; public so the docs generator can render its help."""
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument(
         "--config",
@@ -25,11 +26,15 @@ def _parser() -> argparse.ArgumentParser:
         description="Sync agent usage rules shipped by installed Python packages.",
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("sync", parents=[common], help="write all configured targets")
-    check = commands.add_parser("check", parents=[common], help="exit 1 if any target is stale")
+    sync_cmd = "write every configured target; stale generated output is removed"
+    commands.add_parser("sync", parents=[common], help=sync_cmd, description=sync_cmd.capitalize() + ".")
+    check_cmd = "exit 1 if any target is stale, without writing anything"
+    check = commands.add_parser("check", parents=[common], help=check_cmd, description=check_cmd.capitalize() + ".")
     check.add_argument("--diff", action="store_true", help="print a unified diff of what would change")
-    commands.add_parser("list", help="list the rule sources of the installed packages")
-    val = commands.add_parser("validate", help="check usage-rules files before publishing them")
+    list_cmd = "list the rule sources of the installed packages"
+    commands.add_parser("list", help=list_cmd, description=list_cmd.capitalize() + ".")
+    validate_cmd = "check usage-rules files before publishing them"
+    val = commands.add_parser("validate", help=validate_cmd, description=validate_cmd.capitalize() + ".")
     val.add_argument(
         "paths",
         nargs="*",
@@ -105,7 +110,7 @@ def _validate(args: argparse.Namespace) -> int:
     return EXIT_PROBLEMS if problems else EXIT_OK
 
 
-_COMMANDS: dict[str, collections.abc.Callable[[argparse.Namespace], int]] = {
+COMMANDS: dict[str, collections.abc.Callable[[argparse.Namespace], int]] = {
     "sync": _sync,
     "check": _check,
     "list": _list,
@@ -122,9 +127,9 @@ def main(argv: collections.abc.Sequence[str] | None = None) -> int:
     Returns:
         The process exit code: 0 success, 1 stale output or validation problems, 2 error.
     """
-    args = _parser().parse_args(argv)
+    args = build_parser().parse_args(argv)
     try:
-        return _COMMANDS[args.command](args)
+        return COMMANDS[args.command](args)
     except errors.UsageRulesError as exc:
         print(f"usage-rules: error: {exc}", file=sys.stderr)  # CLI output
         return EXIT_ERROR

@@ -1,0 +1,50 @@
+site_name: usage-rules
+site_description: Sync agent usage rules shipped by installed Python packages into AGENTS.md, skills and more.
+site_url: https://benediktziegler.github.io/usage-rules/
+repo_url: https://github.com/benediktziegler/usage-rules
+repo_name: benediktziegler/usage-rules
+edit_uri: edit/main/docs/
+copyright: Copyright &copy; 2026 Benedikt Ziegler
+
+theme:
+  name: material
+  features:
+    - navigation.instant
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      toggle: { icon: material/weather-night, name: Switch to dark mode }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      toggle: { icon: material/weather-sunny, name: Switch to light mode }
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc: { permalink: true }
+  - pymdownx.details
+  - pymdownx.highlight: { anchor_linenums: true }
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed: { alternate_style: true }
+
+nav:
+  - Overview: index.md
+  - Quickstart: quickstart.md
+  - Configuration: configuration.md
+  - Formats: formats.md
+  - Publishing rules: publishing.md
+  - Keeping it in sync: ci.md
+  - Security: security.md
+  - Command-line interface: reference/cli.md
+  - Contributing: contributing.md
