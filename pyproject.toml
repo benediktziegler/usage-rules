@@ -1,17 +1,90 @@
+[build-system]
+build-backend = "uv_build"
+requires = [ "uv-build>=0.13.13,<0.14" ]
+
 [project]
 name = "usage-rules"
 version = "0.1.0"
-description = "Add your description here"
+description = "Sync agent usage rules shipped by installed Python packages into AGENTS.md, skills and more"
 readme = "README.md"
-authors = [
-    { name = "Benedikt Ziegler", email = "92312834+benediktziegler@users.noreply.github.com" }
-]
+authors = [ { name = "Benedikt Ziegler", email = "92312834+benediktziegler@users.noreply.github.com" } ]
 requires-python = ">=3.12"
+classifiers = [
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Typing :: Typed",
+]
 dependencies = []
 
 [project.scripts]
-usage-rules = "usage_rules:main"
+usage-rules = "usage_rules.cli:main"
 
-[build-system]
-requires = ["uv_build>=0.13.13,<0.14.0"]
-build-backend = "uv_build"
+[project.entry-points]
+usage_rules.usage-rules = "usage_rules"
+
+[dependency-groups]
+dev = [
+  "konform~=0.6",
+  "pytest>=8",
+  "ruff>=0.17",
+  "ty>=1.3",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+select = [ "ALL" ]
+ignore = [
+  "COM812", # conflicts with the formatter
+  "CPY001", # no copyright headers in this project
+  "D203",   # conflicts with D211
+  "D213",   # conflicts with D212
+  "ISC001", # conflicts with the formatter
+]
+per-file-ignores."src/usage_rules/cli.py" = [
+  "T201", # printing is what a CLI does
+]
+per-file-ignores."tests/**" = [
+  "D",       # test names document themselves
+  "PLR2004", # magic values are fine in assertions
+  "S101",    # assert is how pytest tests work
+]
+pydocstyle.convention = "google"
+
+[tool.pyproject-fmt]
+# keep sub-tables as real tables, e.g. `[tool.hatch.envs.docs]`, instead of dotted keys
+table_format = "long"
+sub_table_spacing = "\n"
+collapse_tables = [ "project.authors" ]
+skip_wrap_for_keys = [ "*" ]
+
+[tool.ty]
+
+[tool.ty.src]
+include = [ "src", "tests" ]
+
+[tool.ty.environment]
+python-version = "3.12"
+
+[tool.pytest]
+
+[tool.pytest.ini_options]
+testpaths = [ "tests" ]
+addopts = [ "-ra", "--strict-markers", "--strict-config" ]
+
+[tool.usage-rules]
+targets = [
+  { id = "agents", format = "markdown-region", file = "AGENTS.md", rules = [ "usage-rules" ] },
+]
+
+[tool.konform]
+src = [ "src", "tests" ]
+
+[tool.konform.lint]
+# KNQ001: every `# noqa` needs a reason. (KNQ003 would flag ruff codes as unused, so it stays off.)
+extend-select = [ "KNQ001" ]

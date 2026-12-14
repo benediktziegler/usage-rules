@@ -1,0 +1,74 @@
+# Run with: prek run --all-files        (install hooks once: prek install)
+# Every hook is filtered to the files it can act on, so unrelated commits stay fast.
+default_install_hook_types:
+  - pre-commit
+  - pre-push
+
+default_stages:
+  - pre-commit
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-toml
+        files: \.toml$
+      - id: check-yaml
+        files: \.ya?ml$
+      - id: check-added-large-files
+      - id: detect-private-key
+
+  # Formats and sorts pyproject.toml. Only runs when pyproject.toml changes.
+  - repo: https://github.com/tox-dev/pyproject-fmt
+    rev: v2.31.4
+    hooks:
+      - id: pyproject-fmt
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-check
+        args: [--fix, --exit-non-zero-on-fix]
+        types_or: [python, pyi]
+      - id: ruff-format
+        types_or: [python, pyi]
+
+  - repo: local
+    hooks:
+      - id: konform
+        name: konform
+        language: system
+        entry: uv run --frozen konform check
+        types: [python]
+        # konform resolves imports against the environment, so it needs the project's lockfile.
+        files: ^(src|tests)/
+      - id: ty
+        name: ty
+        language: system
+        entry: uv run --frozen ty check
+        types: [python]
+        files: ^(src|tests)/|^pyproject\.toml$
+        # ty needs the whole project to resolve imports, not just the changed files.
+        pass_filenames: false
+      - id: pytest
+        name: pytest
+        language: system
+        entry: uv run --frozen pytest -q
+        types: [python]
+        files: ^(src|tests)/|^pyproject\.toml$
+        pass_filenames: false
+        stages: [pre-push]
+      - id: usage-rules
+        name: usage-rules check
+        language: system
+        entry: uv run --frozen usage-rules check --diff
+        # Only when the config, the generated target or the shipped rules change.
+        files: ^(pyproject\.toml|AGENTS\.md|src/usage_rules/usage-rules\.md)$
+        pass_filenames: false
+
+  - repo: meta
+    hooks:
+      - id: check-hooks-apply
+      - id: check-useless-excludes
