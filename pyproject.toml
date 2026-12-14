@@ -4,12 +4,13 @@ requires = [ "uv-build>=0.13.13,<0.14" ]
 
 [project]
 name = "usage-rules"
-version = "0.1.0"
+version = "0.1.0b0"
 description = "Sync agent usage rules shipped by installed Python packages into AGENTS.md, skills and more"
 readme = "README.md"
 authors = [ { name = "Benedikt Ziegler", email = "92312834+benediktziegler@users.noreply.github.com" } ]
 requires-python = ">=3.12"
 classifiers = [
+  "Development Status :: 4 - Beta",
   "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
@@ -85,7 +86,7 @@ addopts = [ "-ra", "--strict-markers", "--strict-config" ]
 
 [tool.commitizen]
 name = "cz_conventional_commits"
-version_scheme = "semver"
+version_scheme = "pep440"
 version_provider = "pep621"
 tag_format = "v$version"
 
