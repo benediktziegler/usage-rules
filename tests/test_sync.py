@@ -1,4 +1,5 @@
 import pathlib
+import shutil
 
 import pytest
 
@@ -99,8 +100,10 @@ def test_upgrading_a_dependency_makes_check_fail_with_a_diff(
     helpers.write_pyproject(project, ALL_FORMATS.replace(', "alpha:audio"', ""))
     cli.main(["sync"])
     assert cli.main(["check"]) == 0
+    # An upgrade replaces the old .dist-info. Leaving it in place would make discovery depend on
+    # directory listing order, since importlib.metadata keeps only the first copy of a name.
+    shutil.rmtree(dist.site / "alpha-1.0.0.dist-info")
     dist("alpha", "1.1.0", main="new rule\n")
-    (dist.site / "alpha-1.0.0.dist-info" / "entry_points.txt").unlink()
     capsys.readouterr()
     assert cli.main(["check", "--diff"]) == 1
     out = capsys.readouterr().out
