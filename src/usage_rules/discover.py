@@ -1,15 +1,16 @@
 """Find usage rules shipped by installed distributions.
 
-A library advertises its rules with an entry point in the ``usage_rules`` group. The value is
-the importable *package* whose directory contains ``usage-rules.md`` and/or ``usage-rules/*.md``:
+A package ships its rules inside the import package, and an entry point in the ``usage_rules`` group
+names that package. The value is the importable package whose directory contains
+``usage-rules.md`` and/or ``usage-rules/*.md``:
 
 ```toml
 [project.entry-points."usage_rules"]
 mylib = "mylib"
 ```
 
-The package directory is located with :func:`importlib.util.find_spec`, so the library's own code
-is not executed just to read its rules.
+Nothing from the library is imported: only the top-level package is located (which does not
+execute it), and any dotted remainder such as ``vendor.mylib`` is resolved on disk.
 """
 
 import dataclasses
@@ -44,16 +45,18 @@ class RuleSource:
 
 
 def _package_dir(entry_point: importlib.metadata.EntryPoint) -> pathlib.Path:
-    module = entry_point.module
+    top, *rest = entry_point.module.split(".")
     try:
-        spec = importlib.util.find_spec(module)
+        spec = importlib.util.find_spec(top)
     except (ImportError, ValueError) as exc:
-        msg = f"entry point {entry_point.name!r}: cannot locate {module!r}: {exc}"
+        msg = f"entry point {entry_point.name!r}: cannot locate {entry_point.module!r}: {exc}"
         raise errors.DiscoveryError(msg) from exc
-    if spec is None or not spec.submodule_search_locations:
-        msg = f"entry point {entry_point.name!r}: {module!r} is not an importable package"
-        raise errors.DiscoveryError(msg)
-    return pathlib.Path(next(iter(spec.submodule_search_locations)))
+    for location in (spec.submodule_search_locations or []) if spec else []:
+        candidate = pathlib.Path(location).joinpath(*rest)
+        if candidate.is_dir():
+            return candidate
+    msg = f"entry point {entry_point.name!r}: {entry_point.module!r} is not an importable package"
+    raise errors.DiscoveryError(msg)
 
 
 def _source(entry_point: importlib.metadata.EntryPoint) -> RuleSource:

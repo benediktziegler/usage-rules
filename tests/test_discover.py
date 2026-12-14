@@ -1,3 +1,4 @@
+import importlib
 import re
 
 import pytest
@@ -40,3 +41,19 @@ def test_entry_point_to_missing_module_is_an_error(dist: helpers.DistFactory) ->
     entry_points.write_text("[usage_rules]\nghost = not_installed_anywhere\n")
     with pytest.raises(errors.DiscoveryError, match="not an importable package"):
         discover.discover()
+
+
+def test_nested_entry_point_is_found_without_importing_the_library(dist: helpers.DistFactory) -> None:
+    namespace = dist.site / "vendor"
+    (namespace / "mylib").mkdir(parents=True)
+    # Importing the parent package would raise, so a pass proves nothing was executed.
+    (namespace / "__init__.py").write_text("raise RuntimeError('library code was executed')\n")
+    (namespace / "mylib" / "usage-rules.md").write_text("# Nested\n")
+    dist_info = dist.site / "nested-1.0.0.dist-info"
+    dist_info.mkdir()
+    (dist_info / "METADATA").write_text("Metadata-Version: 2.1\nName: nested\nVersion: 1.0.0\n")
+    (dist_info / "entry_points.txt").write_text("[usage_rules]\nnested = vendor.mylib\n")
+    importlib.invalidate_caches()
+    (source,) = discover.discover().values()
+    assert source.name == "nested"
+    assert source.main == namespace / "mylib" / "usage-rules.md"
